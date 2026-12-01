@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 228 33% 97%;
+    --foreground: 232 38% 13%;
+    --sidebar: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 232 38% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 232 38% 13%;
+    --primary: 233 45% 17%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 28% 93%;
+    --secondary-foreground: 232 38% 13%;
+    --muted: 228 28% 94%;
+    --muted-foreground: 230 12% 43%;
+    --accent: 228 30% 94%;
+    --accent-foreground: 232 38% 13%;
+    --destructive: 356 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 228 22% 88%;
+    --input: 228 22% 85%;
+    --ring: var(--org);
+    --radius: 0.75rem;
+
+    /* Organisation identities */
+    --org-rubiks: 221 83% 53%;
+    --org-logica: 45 96% 53%;
+    --org-neutrino: 258 84% 63%;
+
+    /* Active accent — re-tinted per organisation at runtime.
+       --org: fills and borders · --org-foreground: text on --org · --org-ink-light: accent text on
+       light surfaces (light brand colours like yellow need a darker shade to stay readable). */
+    --org: 233 62% 56%;
+    --org-foreground: 0 0% 100%;
+    --org-ink-light: 233 62% 50%;
+
+    /* Task statuses */
+    --status-todo: 222 12% 56%;
+    --status-progress: 217 88% 56%;
+    --status-pending: 34 92% 48%;
+    --status-done: 154 62% 38%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 233 35% 7%;
+    --foreground: 228 30% 94%;
+    --sidebar: 233 34% 9%;
+    --card: 233 30% 10.5%;
+    --card-foreground: 228 30% 94%;
+    --popover: 233 30% 12%;
+    --popover-foreground: 228 30% 94%;
+    --primary: 228 40% 95%;
+    --primary-foreground: 233 45% 12%;
+    --secondary: 233 24% 16%;
+    --secondary-foreground: 228 30% 94%;
+    --muted: 233 24% 15%;
+    --muted-foreground: 230 14% 64%;
+    --accent: 233 24% 17%;
+    --accent-foreground: 228 30% 94%;
+    --destructive: 356 70% 58%;
+    --border: 233 22% 18%;
+    --input: 233 22% 23%;
+
+    --status-todo: 222 14% 62%;
+    --status-progress: 217 90% 64%;
+    --status-pending: 36 92% 56%;
+    --status-done: 152 55% 48%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  /* Derived per element so a subtree that re-tints --org (orgVars) gets a matching ink colour.
+     In dark mode the brand colour itself reads well as text. */
+  *,
+  ::before,
+  ::after {
+    --org-ink: var(--org-ink-light);
+  }
+  .dark,
+  .dark *,
+  .dark ::before,
+  .dark ::after {
+    --org-ink: var(--org);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+    transition: background-color 0.2s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    letter-spacing: -0.022em;
+  }
+
+  ::selection {
+    background: hsl(var(--org) / 0.22);
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .focus-ring {
+    @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Kept out of Tailwind classes so tailwind-merge never strips the select's bg colour. */
+  .select-chevron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238a90a8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 16px;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+}
+
+/* ---------- react-big-calendar theme ---------- */
+.rbc-calendar {
+  @apply font-sans text-sm;
+  color: hsl(var(--foreground));
+}
+.rbc-toolbar {
+  @apply mb-4 flex flex-wrap items-center gap-2;
+}
+.rbc-toolbar .rbc-toolbar-label {
+  @apply order-first w-full text-left font-display text-lg font-semibold sm:order-none sm:w-auto sm:text-center;
+}
+.rbc-toolbar button {
+  @apply rounded-md border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors;
+}
+.rbc-toolbar button:hover,
+.rbc-toolbar button:focus {
+  @apply bg-accent text-foreground;
+}
+.rbc-toolbar button.rbc-active,
+.rbc-toolbar button:active {
+  background: hsl(var(--org));
+  color: hsl(var(--org-foreground));
+  border-color: hsl(var(--org));
+  box-shadow: none;
+}
+.rbc-month-view,
+.rbc-time-view,
+.rbc-agenda-view {
+  @apply overflow-hidden rounded-lg border-border bg-card;
+}
+.rbc-header {
+  @apply border-border py-2 text-xs font-semibold text-muted-foreground;
+}
+.rbc-month-row + .rbc-month-row,
+.rbc-day-bg + .rbc-day-bg,
+.rbc-header + .rbc-header,
+.rbc-time-content,
+.rbc-time-content > * + * > *,
+.rbc-timeslot-group,
+.rbc-time-header-content,
+.rbc-day-slot .rbc-time-slot,
+.rbc-agenda-view table.rbc-agenda-table,
+.rbc-agenda-view table.rbc-agenda-table tbody > tr > td + td,
+.rbc-agenda-view table.rbc-agenda-table tbody > tr + tr,
+.rbc-agenda-view table.rbc-agenda-table thead > tr > th {
+  border-color: hsl(var(--border));
+}
+.rbc-off-range-bg {
+  background: hsl(var(--muted) / 0.6);
+}
+.rbc-off-range {
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+.rbc-today {
+  background: hsl(var(--org) / 0.08);
+}
+.rbc-date-cell {
+  @apply px-2 pt-1 text-xs;
+}
+.rbc-date-cell.rbc-now {
+  @apply font-bold;
+  color: hsl(var(--org));
+}
+.rbc-event,
+.rbc-day-slot .rbc-background-event {
+  @apply rounded-md px-1.5 text-xs font-medium;
+  background: hsl(var(--org));
+  color: hsl(var(--org-foreground));
+  border: none !important;
+}
+.rbc-event.rbc-selected {
+  background: hsl(var(--org) / 0.85);
+}
+.rbc-event:focus {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+.rbc-show-more {
+  @apply bg-transparent text-xs font-semibold;
+  color: hsl(var(--org));
+}
+.rbc-current-time-indicator {
+  background: hsl(var(--destructive));
+}
+.rbc-time-gutter,
+.rbc-label {
+  @apply text-xs text-muted-foreground;
+}
+.rbc-overlay {
+  @apply rounded-lg border-border bg-popover shadow-lift;
+}
+.rbc-overlay-header {
+  @apply border-border;
+}
+.rbc-agenda-date-cell,
+.rbc-agenda-time-cell {
+  @apply text-xs text-muted-foreground;
+}
+/* Calendar item kinds: events use the org colour, meetings a tinted outline, todo due dates muted. */
+.rbc-event.rbc-kind-meeting {
+  background: hsl(var(--org) / 0.16);
+  color: hsl(var(--foreground));
+  box-shadow: inset 3px 0 0 hsl(var(--org));
+}
+.rbc-event.rbc-kind-task {
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+}

@@ -1,0 +1,40 @@
+# Netlify config for the monorepo. With this file at the repo root you can leave
+# "Base directory" empty in the Netlify UI — Netlify builds the /frontend app.
+# (frontend/netlify.toml holds the same settings for setups that set base = frontend in the UI.)
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"          # relative to base → frontend/dist
+
+[build.environment]
+  NODE_VERSION = "20"
+  # The API URL comes from frontend/.env.production.
+  # To point at a different backend, set VITE_API_URL in Netlify → Site configuration →
+  # Environment variables; that value overrides the file.
+
+# Netlify Functions (frontend/netlify/functions). send-invitation relays Overload invitation emails
+# through GoDaddy Titan SMTP for the Render API. Its secrets are set in the Netlify UI with the
+# "Functions" scope — never in this file or in VITE_* variables.
+[functions]
+  directory = "netlify/functions" # relative to base (frontend/)
+  node_bundler = "esbuild"
+  external_node_modules = ["nodemailer"]
+
+# Single-page app: send every route to index.html so React Router handles it.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
